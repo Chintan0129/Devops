@@ -1,0 +1,593 @@
+# Docker Master Commands Cheat Sheet
+
+A practical Docker command reference for daily DevOps work.
+
+---
+
+# 1. Core Docker Concepts
+
+### Dockerfile
+
+Blueprint / recipe used to build an image.
+
+### Image
+
+Packaged application (code + dependencies + runtime).
+
+### Container
+
+Running instance of an image.
+
+### Flow
+
+Code → Dockerfile → Image → Container
+
+---
+
+# 2. Build Docker Image
+
+## Build image from Dockerfile
+
+```bash
+docker build -t app-name .
+```
+
+Example:
+
+```bash
+docker build -t devops-demo-app .
+```
+
+### Meaning
+
+* `docker build` → build image
+* `-t` → tag image
+* `app-name` → image name
+* `.` → current folder (build context)
+
+Docker automatically looks for:
+
+```bash
+./Dockerfile
+```
+
+---
+
+## Build image with version tag
+
+```bash
+docker build -t app-name:v1 .
+```
+
+Example:
+
+```bash
+docker build -t devops-demo-app:v1 .
+```
+
+---
+
+## Build image with custom Dockerfile
+
+```bash
+docker build -t app-name -f Dockerfile.dev .
+```
+
+Example:
+
+```bash
+docker build -t devops-demo-app -f Dockerfile.dev .
+```
+
+Use when Dockerfile name is not default.
+
+---
+
+# 3. View Docker Images
+
+## List all images
+
+```bash
+docker images
+```
+
+Shows:
+
+* repository
+* tag
+* image id
+* size
+
+---
+
+## Inspect image
+
+```bash
+docker image inspect app-name
+```
+
+Example:
+
+```bash
+docker image inspect devops-demo-app
+```
+
+Shows image metadata.
+
+---
+
+# 4. Run Docker Container
+
+## Run container
+
+```bash
+docker run app-name
+```
+
+Runs image as container.
+
+---
+
+## Run container in detached mode
+
+```bash
+docker run -d app-name
+```
+
+### `-d` = detached mode
+
+Runs container in background.
+
+Terminal remains free.
+
+---
+
+## Run container with port mapping
+
+```bash
+docker run -d -p 3000:3000 app-name
+```
+
+Example:
+
+```bash
+docker run -d -p 3000:3000 devops-demo-app
+```
+
+### Meaning
+
+* first `3000` = local machine port
+* second `3000` = container port
+
+Format:
+
+```bash
+-p host-port:container-port
+```
+
+---
+
+## Run container with name
+
+```bash
+docker run -d -p 3000:3000 --name demo-app app-name
+```
+
+Example:
+
+```bash
+docker run -d -p 3000:3000 --name demo-app devops-demo-app
+```
+
+---
+
+## Run container with environment variables
+
+```bash
+docker run -d -p 3000:3000 --name demo-app -e NODE_ENV=production app-name
+```
+
+---
+
+# 5. View Containers
+
+## Running containers
+
+```bash
+docker ps
+```
+
+Shows only running containers.
+
+---
+
+## All containers
+
+```bash
+docker ps -a
+```
+
+Shows:
+
+* running
+* stopped
+* exited
+
+---
+
+# 6. Start / Stop / Restart Containers
+
+## Stop container
+
+```bash
+docker stop demo-app
+```
+
+---
+
+## Start stopped container
+
+```bash
+docker start demo-app
+```
+
+---
+
+## Restart container
+
+```bash
+docker restart demo-app
+```
+
+---
+
+# 7. Remove Containers
+
+## Remove stopped container
+
+```bash
+docker rm demo-app
+```
+
+---
+
+## Force remove container
+
+```bash
+docker rm -f demo-app
+```
+
+Stops + removes in one command.
+
+---
+
+## Remove all stopped containers
+
+```bash
+docker container prune
+```
+
+---
+
+# 8. View Logs
+
+## Show logs
+
+```bash
+docker logs demo-app
+```
+
+Shows application output.
+
+Use for:
+
+* startup issues
+* runtime errors
+* crashes
+
+---
+
+## Live logs
+
+```bash
+docker logs -f demo-app
+```
+
+### `-f` = follow logs
+
+Streams logs live.
+
+---
+
+# 9. Inspect Container
+
+## Inspect container
+
+```bash
+docker inspect demo-app
+```
+
+Shows:
+
+* container config
+* IP
+* env vars
+* mounts
+* healthcheck
+* network
+* ports
+
+Use to inspect configuration.
+
+---
+
+# 10. Enter Running Container
+
+## Open shell inside container
+
+```bash
+docker exec -it demo-app sh
+```
+
+or
+
+```bash
+docker exec -it demo-app bash
+```
+
+### Meaning
+
+* `exec` → run command inside container
+* `-it` → interactive terminal
+
+Use for:
+
+* debugging
+* checking files
+* testing commands
+
+---
+
+# 11. Tag Images
+
+## Build with tag
+
+```bash
+docker build -t app-name:v1 .
+```
+
+---
+
+## Tag existing image
+
+```bash
+docker tag app-name:v1 app-name:latest
+```
+
+Example:
+
+```bash
+docker tag devops-demo-app:v1 devops-demo-app:latest
+```
+
+---
+
+# 12. Remove Images
+
+## Remove image
+
+```bash
+docker rmi app-name
+```
+
+Example:
+
+```bash
+docker rmi devops-demo-app
+```
+
+---
+
+## Remove tagged image
+
+```bash
+docker rmi app-name:v1
+```
+
+---
+
+## Force remove image
+
+```bash
+docker rmi -f app-name
+```
+
+---
+
+## Remove dangling images
+
+```bash
+docker image prune
+```
+
+Removes `<none>` images.
+
+---
+
+# 13. Cleanup Docker
+
+## Remove unused resources
+
+```bash
+docker system prune
+```
+
+Removes:
+
+* stopped containers
+* unused networks
+* dangling images
+
+---
+
+## Remove all unused resources
+
+```bash
+docker system prune -a
+```
+
+Removes:
+
+* stopped containers
+* unused images
+* cache
+* unused networks
+
+---
+
+# 14. Health & Debugging
+
+## Check container health
+
+```bash
+docker ps
+```
+
+Look for:
+
+* healthy
+* unhealthy
+
+---
+
+## Check logs
+
+```bash
+docker logs demo-app
+```
+
+Used for application debugging.
+
+---
+
+## Check config / healthcheck
+
+```bash
+docker inspect demo-app
+```
+
+Used for container debugging.
+
+---
+
+# 15. Logs vs Inspect
+
+## `docker logs`
+
+Shows:
+
+> what app is doing
+
+Use for:
+
+* app errors
+* startup issues
+* crashes
+
+---
+
+## `docker inspect`
+
+Shows:
+
+> how container is configured
+
+Use for:
+
+* env vars
+* ports
+* mounts
+* healthcheck
+* IP
+
+---
+
+# 16. Common Debug Flow
+
+## Build image
+
+```bash
+docker build -t devops-demo-app .
+```
+
+## Run container
+
+```bash
+docker run -d -p 3000:3000 --name demo-app devops-demo-app
+```
+
+## Check running
+
+```bash
+docker ps
+```
+
+## Check logs
+
+```bash
+docker logs demo-app
+```
+
+## Inspect container
+
+```bash
+docker inspect demo-app
+```
+
+## Enter container
+
+```bash
+docker exec -it demo-app sh
+```
+
+## Stop container
+
+```bash
+docker stop demo-app
+```
+
+## Remove container
+
+```bash
+docker rm demo-app
+```
+
+## Remove image
+
+```bash
+docker rmi devops-demo-app
+```
+
+---
+
+# 17. Most Important Commands (Daily Use)
+
+```bash
+docker build -t app-name .
+docker images
+docker run -d -p 3000:3000 --name app app-name
+docker ps
+docker ps -a
+docker logs app
+docker logs -f app
+docker inspect app
+docker exec -it app sh
+docker stop app
+docker start app
+docker restart app
+docker rm -f app
+docker rmi app-name
+docker image prune
+docker container prune
+docker system prune -a
+```
