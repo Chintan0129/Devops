@@ -3,10 +3,14 @@ const express = require('express');
 const mongoose = require('mongoose');
 const path = require('path');
 const promClient = require('prom-client');
+const morgan = require('morgan');
 const Command = require('./models/Command');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Trust Docker/proxy layer to get the real client IP in req.ip
+app.set('trust proxy', true);
 
 // Initialize Prometheus metrics
 const collectDefaultMetrics = promClient.collectDefaultMetrics;
@@ -31,6 +35,23 @@ const log = (level, message, meta = {}) => {
 // Middleware
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
+
+// HTTP Access Logging — logs every request as JSON (visible in Grafana Loki)
+morgan.token('body', (req) => JSON.stringify(req.body));
+app.use(morgan((tokens, req, res) => {
+  return JSON.stringify({
+    timestamp: new Date().toISOString(),
+    level: 'http',
+    type: 'access_log',
+    method: tokens.method(req, res),
+    url: tokens.url(req, res),
+    status: parseInt(tokens.status(req, res)),
+    response_time_ms: parseFloat(tokens['response-time'](req, res)),
+    remote_ip: req.ip || req.connection.remoteAddress,
+    user_agent: tokens['user-agent'](req, res),
+  });
+}));
+
 
 // Database connection state
 let dbConnected = false;
