@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,7 +8,7 @@
     <style>
         :root {
             --bg-color: #0f172a;
-            --card-bg: rgba(30, 41, 59, 0.7);
+            --card-bg: rgba(31, 41, 59, 0.7);
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
             --accent: #10b981;
@@ -18,7 +19,7 @@
         body {
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
             background-color: var(--bg-color);
-            background-image: 
+            background-image:
                 radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.15) 0px, transparent 50%),
                 radial-gradient(at 100% 100%, rgba(56, 189, 248, 0.1) 0px, transparent 50%);
             color: var(--text-main);
@@ -105,7 +106,9 @@
             color: var(--text-muted);
         }
 
-        input, select, textarea {
+        input,
+        select,
+        textarea {
             background: rgba(15, 23, 42, 0.5);
             border: 1px solid var(--border);
             color: var(--text-main);
@@ -116,7 +119,9 @@
             transition: border-color 0.2s;
         }
 
-        input:focus, select:focus, textarea:focus {
+        input:focus,
+        select:focus,
+        textarea:focus {
             outline: none;
             border-color: var(--accent);
         }
@@ -200,6 +205,7 @@
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <header>
@@ -236,7 +242,8 @@
                 </div>
                 <div class="form-group">
                     <label for="description">Description</label>
-                    <textarea id="description" rows="2" placeholder="Briefly explain what this command does..." required></textarea>
+                    <textarea id="description" rows="2" placeholder="Briefly explain what this command does..."
+                        required></textarea>
                 </div>
                 <button type="submit" class="submit-btn">Save Command to Database</button>
             </form>
@@ -259,9 +266,9 @@
                 const res = await fetch('/api/commands');
                 if (!res.ok) throw new Error('Failed to fetch from Database');
                 const commands = await res.json();
-                
+
                 grid.innerHTML = '';
-                if(commands.length === 0) {
+                if (commands.length === 0) {
                     grid.innerHTML = '<p style="color: #94a3b8;">No commands saved yet. Add your first one above!</p>';
                     return;
                 }
@@ -286,7 +293,7 @@
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
             statusMsg.innerHTML = '';
-            
+
             const newCommand = {
                 title: document.getElementById('title').value,
                 category: document.getElementById('category').value,
@@ -302,11 +309,11 @@
                 });
 
                 if (!res.ok) throw new Error('Database disconnected or validation failed');
-                
+
                 statusMsg.innerHTML = '<div class="success-msg">Command saved successfully! Metric incremented.</div>';
                 form.reset();
                 fetchCommands();
-                
+
                 setTimeout(() => { statusMsg.innerHTML = ''; }, 3000);
             } catch (err) {
                 statusMsg.innerHTML = `<div class="error-msg">${err.message}</div>`;
@@ -317,4 +324,5 @@
         fetchCommands();
     </script>
 </body>
+
 </html>
